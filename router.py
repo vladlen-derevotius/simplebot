@@ -94,5 +94,5 @@ async def month(callback: CallbackQuery, state: FSMContext):
             revenues = await db.getall(user_id=callback.from_user.id, data=data)
             await callback.message.answer(text=revenues, reply_markup=kb.exit)
     except ValueError:
-        await callback.message.answer(text="не понятный запрос с м", reply_markup=kb.exit)
+        await callback.message.answer(text="не понятный запрос связанный с месяцем", reply_markup=kb.exit)
     await callback.answer()
