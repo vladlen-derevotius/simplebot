@@ -79,7 +79,7 @@ async def year(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer("выберите месяц", reply_markup=kb.getMonths())
     except Exception as e: 
         logger.error(f"ОШИБКА В ГОДУ! Данные: '{year_str}'. Ошибка: {e}", exc_info=True)
-        await callback.message.answer(f"ощишка с годом: {e}")
+        await callback.message.answer(f"ошибка с годом: {e}")
     
     await callback.answer()
     
@@ -94,5 +94,5 @@ async def month(callback: CallbackQuery, state: FSMContext):
             revenues = await db.getall(user_id=callback.from_user.id, data=data)
             await callback.message.answer(text=revenues, reply_markup=kb.exit)
     except ValueError:
-        await callback.message.answer(text="не понятный запрос связанный с месяцем", reply_markup=kb.exit)
+        await callback.message.answer(text="непонятный запрос связанный с месяцем", reply_markup=kb.exit)
     await callback.answer()
