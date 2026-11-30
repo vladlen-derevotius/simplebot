@@ -1,3 +1,4 @@
+import logging
 from aiogram import Router, F
 from aiogram.filters import CommandStart
 from aiogram.types import Message, CallbackQuery
@@ -7,21 +8,30 @@ import kb
 from states import Add, Get
 import db.requests as db
 
+logger = logging.getLogger(__name__)
 router = Router()
 
+
+
 @router.message(CommandStart())
+@router.message(F.text == "Начать")
 async def cmd_start(message: Message):
-    await message.answer(text=f'hi,{message.from_user.first_name}! это бот твоих заработков. что ты хочешь сделать?', reply_markup=kb.section)
     
-@router.message(F.data == "exit")
+    await message.answer(
+        text=f'hi, {message.from_user.first_name}! это бот твоих заработков. что ты хочешь сделать?', 
+        reply_markup=kb.section
+    )
+    
+    
+@router.callback_query(F.data == "exit")
 async def back(callback: CallbackQuery, state: FSMContext):
     await state.clear()
-    await callback.message.answer(text="что ты хочешь сделать?", reply_markup=kb.section)
+    await callback.message.edit_text(text="что ты хочешь сделать?", reply_markup=kb.section)
     await callback.answer()
     
     
 @router.callback_query(StateFilter(None), F.data == "add")
-async def show(callback: CallbackQuery, state: FSMContext):
+async def add_start(callback: CallbackQuery, state: FSMContext):
     await state.set_state(Add.sum)
     await callback.message.answer("Введите сумму", reply_markup=kb.exit)
     await callback.answer()
@@ -61,13 +71,16 @@ async def show(callback: CallbackQuery, state: FSMContext):
     
 @router.callback_query(Get.year, F.data.startswith("year:"))
 async def year(callback: CallbackQuery, state: FSMContext):
-    year = callback.data.split(":")[1]
+    year_str = callback.data.split(":")[1]
     try:
-        await state.update_data(year=int(year))
+        year_int = int(year_str)
+        await state.update_data(year=year_int)
         await state.set_state(Get.month)
         await callback.message.answer("выберите месяц", reply_markup=kb.getMonths())
-    except ValueError:
-        await callback.message.answer("ощишка с еар")
+    except Exception as e: 
+        logger.error(f"ОШИБКА В ГОДУ! Данные: '{year_str}'. Ошибка: {e}", exc_info=True)
+        await callback.message.answer(f"ощишка с годом: {e}")
+    
     await callback.answer()
     
 @router.callback_query(Get.month, F.data.startswith("month:"))

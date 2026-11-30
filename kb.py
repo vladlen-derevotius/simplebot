@@ -1,4 +1,4 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 
 
 months = {
@@ -48,5 +48,15 @@ def getMonths():
     if row:
         monthButton.append(row)
         
-    monthButton.append(InlineKeyboardButton(text="Отменить",callback_data="exit"))
+    
+    monthButton.append([InlineKeyboardButton(text="Отменить", callback_data="exit")])
+    
     return InlineKeyboardMarkup(inline_keyboard=monthButton)
+
+start_keyboard = ReplyKeyboardMarkup(
+    keyboard=[
+        [KeyboardButton(text="Начать")]
+    ],
+    resize_keyboard=True, 
+    is_persistent=True    
+)
