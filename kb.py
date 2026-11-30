@@ -40,7 +40,7 @@ def getMonths():
     monthButton = []
     row = []
     for num, name in months.items():
-        row.append(InlineKeyboardButton(text=name, callback_data="month:{num}"))
+        row.append(InlineKeyboardButton(text=name, callback_data=f"month:{num}"))
         if len(row) == 3:
             monthButton.append(row)
             row = []
