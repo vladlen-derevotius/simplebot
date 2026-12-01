@@ -15,8 +15,8 @@ router = Router()
 
 @router.message(CommandStart())
 @router.message(F.text == "Начать")
-async def cmd_start(message: Message):
-    
+async def cmd_start(message: Message, state: FSMContext):
+    await state.clear()
     await message.answer(
         text=f'hi, {message.from_user.first_name}! это бот твоих заработков. что ты хочешь сделать?', 
         reply_markup=kb.section
@@ -40,8 +40,8 @@ async def add_start(callback: CallbackQuery, state: FSMContext):
 @router.message(Add.sum)
 async def add_sum(message: Message, state: FSMContext):
     try:
-        sum = int(message.text)
-        await state.update_data(sum=sum)
+        sum_of_revenues = float(message.text)
+        await state.update_data(sum=sum_of_revenues)
         await state.set_state(Add.description)
         await message.answer("Введите описание", reply_markup=kb.exit)
     except ValueError:
@@ -96,3 +96,16 @@ async def month(callback: CallbackQuery, state: FSMContext):
     except ValueError:
         await callback.message.answer(text="непонятный запрос связанный с месяцем", reply_markup=kb.exit)
     await callback.answer()
+    
+    
+    
+@router.message()
+async def unknown_message(message: Message, state: FSMContext):
+    current_state = await state.get_state()
+    
+    logger.info(f"Пользователь {message.from_user.id} написал неизвестный текст: '{message.text}'. Состояние: {current_state}")
+    
+    await message.answer(
+        text="Неизвестная команда.",
+        reply_markup=kb.section 
+    )
